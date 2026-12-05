@@ -1,10 +1,10 @@
-# 热点监控工作台 · 大冰小屋
+# 音乐热点监控工作台·大冰的小屋
 
 给音乐博主用的热点选题技能。汇集公开音乐榜单、识曲线索、热点话题与可复拍视频，并生成可按日期翻阅的本地 HTML 工作台。
 
 - [查看技能说明](./music-hotspot-workbench/SKILL.md)
-- [下载 Codex 技能包](./music-hotspot-workbench-v1.0.0.zip)
-- [下载 WorkBuddy 技能包](./music-hotspot-workbench-workbuddy-v1.0.0.zip)
+- [下载 Codex 技能包](https://raw.githubusercontent.com/guokeying432/music-hotspot-workbench/main/music-hotspot-workbench-v1.0.1.zip)
+- [下载 WorkBuddy 技能包](https://raw.githubusercontent.com/guokeying432/music-hotspot-workbench/main/music-hotspot-workbench-workbuddy-v1.0.1.zip)
 - [查看在线示例](https://guokeying432.github.io/music-hotspot-workbench/)
 
 ## 安装与使用
