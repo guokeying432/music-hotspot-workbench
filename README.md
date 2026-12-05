@@ -4,7 +4,7 @@
 
 - [查看技能说明](./music-hotspot-workbench/SKILL.md)
 - [下载 Codex 技能包](https://raw.githubusercontent.com/guokeying432/music-hotspot-workbench/main/music-hotspot-workbench-v1.0.1.zip)
-- [下载 WorkBuddy 技能包](https://raw.githubusercontent.com/guokeying432/music-hotspot-workbench/main/music-hotspot-workbench-workbuddy-v1.0.1.zip)
+- [下载 WorkBuddy 技能包](https://raw.githubusercontent.com/guokeying432/music-hotspot-workbench/main/music-hotspot-workbench-workbuddy-v1.0.2.zip)
 - [查看在线示例](https://guokeying432.github.io/music-hotspot-workbench/)
 
 ## 安装与使用
