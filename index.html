@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>热点监控工作台</title>
+<title>热点监控工作台 · 大冰的小屋</title>
+<meta name="keywords" content="大冰的小屋,热点监控,音乐榜单">
 <style>
 :root {
   color-scheme: dark;
@@ -52,6 +53,8 @@ a { color: inherit; text-underline-offset: 3px; }
 .top .shell { justify-content: space-between; gap: 12px; min-height: 75px; padding-block: 12px; }
 .brand { gap: 12px; min-width: 0; }
 .brand h1 { font-size: 17px; font-weight: 720; letter-spacing: .045em; }
+.brand-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 10px; min-width: 0; }
+.brand-tag { display: inline-block; flex: none; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent-text, var(--accent)); background: var(--raised); font-size: 11px; font-weight: 650; white-space: nowrap; }
 .brand-mark {
   width: 36px; height: 36px; display: grid; place-items: center; flex: none;
   background: var(--accent); color: var(--accent-ink); border-radius: 10px;
@@ -247,7 +250,7 @@ main, .pane, .card { min-width: 0; }
 <a class="skip" href="#workbench-main">跳到正文</a>
 <header class="top">
   <div class="shell">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">♫</span><h1>热点监控工作台</h1></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">♫</span><div class="brand-heading"><h1>热点监控工作台</h1><span class="brand-tag">大冰的小屋</span></div></div>
     <div class="top-tools">
       <div class="date-tools" role="group" aria-label="日报归档">
         <button class="control date-arrow" id="older" type="button" aria-label="上一份日报" title="上一份日报">‹</button>
