@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="zh-CN" data-preset="xiaowu" data-density="comfortable" data-layout="columns" data-font="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>热点监控工作台 · 大冰小屋</title>
+<meta name="keywords" content="大冰小屋,热点监控,音乐榜单">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #111519;
+  --panel: #191e24;
+  --raised: #20262e;
+  --line: #343d47;
+  --ink: #f1f3f5;
+  --quiet: #a7b1bd;
+  --accent: #ffca2b;
+  --accent-ink: #161108;
+  --system: "Instrument Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display: "Songti SC", SimSun, serif;
+  --pad: 19px;
+  --gap: 16px;
+  --radius: 14px;
+}
+:root[data-preset="paper"] {
+  color-scheme: light;
+  --bg: #f3ede0;
+  --panel: #fffaf0;
+  --raised: #f6eddd;
+  --line: #dfd1bb;
+  --ink: #271d14;
+  --quiet: #695745;
+  --accent: #855323;
+  --accent-ink: #fffaf0;
+}
+:root[data-density="compact"] { --pad: 12px; --gap: 11px; }
+:root[data-font="system"] { --display: var(--system); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 92px; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 14px/1.65 var(--system); }
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; }
+select, button, input { font: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); outline-offset: 3px; }
+.skip { position: fixed; z-index: 20; left: 20px; top: -70px; padding: 8px 12px; background: var(--panel); }
+.skip:focus { top: 12px; }
+.shell { width: min(calc(100% - 76px), 1360px); margin-inline: auto; }
+.top { background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .shell, .brand, .top-tools, .date-tools, .section-head, .group-head, .row-title, .range-controls {
+  display: flex; align-items: center;
+}
+.top .shell { justify-content: space-between; gap: 12px; min-height: 75px; padding-block: 12px; }
+.brand { gap: 12px; min-width: 0; }
+.brand h1 { font-size: 17px; font-weight: 720; letter-spacing: .045em; }
+.brand-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 10px; min-width: 0; }
+.brand-tag { display: inline-block; flex: none; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent-text, var(--accent)); background: var(--raised); font-size: 11px; font-weight: 650; white-space: nowrap; }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; flex: none;
+  background: var(--accent); color: var(--accent-ink); border-radius: 10px;
+  font: 700 25px/1 var(--system);
+}
+.top-tools, .date-tools { gap: 7px; flex-wrap: wrap; }
+.control {
+  min-height: 36px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.control:disabled { opacity: .42; cursor: default; }
+.control:hover:not(:disabled) { border-color: var(--accent-text, var(--accent)); }
+.date-arrow { min-width: 36px; padding: 4px; font-size: 16px; line-height: 1; }
+.date-choice { min-width: 125px; }
+.appearance { position: relative; }
+.appearance summary { list-style: none; }
+.appearance summary::-webkit-details-marker { display: none; }
+.appearance-panel {
+  position: absolute; z-index: 7; right: 0; top: calc(100% + 8px); min-width: 235px;
+  display: grid; gap: 9px; padding: 14px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--panel); box-shadow: 0 10px 32px #0004;
+}
+.appearance-panel label { display: grid; grid-template-columns: 1fr 118px; gap: 8px; align-items: center; }
+.appearance-panel input { width: 100%; }
+.appearance-actions { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 4px; }
+.appearance-feedback { color: var(--quiet); font-size: 11px; }
+.workspace { display: grid; grid-template-columns: 182px minmax(0, 1fr); gap: 30px; align-items: start; }
+.sidebar { position: sticky; top: 18px; padding: 26px 16px 0 0; border-right: 1px solid var(--line); min-height: 345px; min-width: 0; }
+.side-heading { margin: 5px 12px 8px; font-size: 12px; color: var(--quiet); }
+.tabs { display: grid; gap: 4px; }
+.tab {
+  display: grid; grid-template-columns: 19px minmax(0, 1fr) auto; align-items: center; gap: 9px;
+  width: 100%; min-height: 42px; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px;
+  text-align: left; background: transparent; color: var(--quiet); cursor: pointer;
+}
+.tab .nav-icon { font-size: 17px; line-height: 1; text-align: center; }
+.tab small { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--quiet); }
+.tab:hover { background: var(--panel); color: var(--ink); }
+.tab[aria-selected="true"] { border-color: var(--line); background: var(--raised); color: var(--accent-text, var(--accent)); font-weight: 690; }
+.tab.nav-break { margin-top: 7px; }
+main, .pane, .card { min-width: 0; }
+.pane.appear { animation: enter 155ms ease-out; }
+@keyframes enter { from { opacity: .64; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+.section-head { justify-content: space-between; align-items: flex-end; gap: 6px 16px; flex-wrap: wrap; padding: 33px 0 22px; }
+.section-head h2 { font: 700 clamp(31px, 4.5vw, 49px)/1.15 var(--display); letter-spacing: .025em; }
+.meta, .note { font-size: 12px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.note { margin: 10px 0; overflow-wrap: anywhere; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.empty { padding: 14px var(--pad); color: var(--quiet); font-size: 13px; }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(252px, 30%); gap: var(--gap); align-items: start; }
+.digest-stack { min-width: 0; display: grid; gap: var(--gap); }
+.spotlight { position: relative; overflow: hidden; padding: clamp(19px, 3vw, 32px); border-top: 2px solid var(--accent); background: linear-gradient(114deg, var(--raised), var(--panel) 77%); }
+.spotlight::after {
+  content: ""; position: absolute; inset: 0 0 auto auto; width: 34%; height: 100%;
+  background: repeating-linear-gradient(116deg, transparent 0 14px, var(--accent) 15px 16px, transparent 17px 32px);
+  mask-image: linear-gradient(90deg, transparent, #000 90%); opacity: .11; pointer-events: none;
+}
+.spotlight > * { position: relative; z-index: 1; }
+.spotlight .tag { color: var(--accent-text, var(--accent)); }
+.spotlight h3 { max-width: 94%; font: 700 clamp(24px, 3vw, 36px)/1.25 var(--display); overflow-wrap: anywhere; margin: 8px 0 11px; }
+.spotlight p { max-width: 55ch; }
+.spotlight .note { margin-bottom: 14px; }
+.spot-actions, .entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.spot-actions { margin-top: 13px; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 680; }
+.entry-actions { justify-content: flex-end; flex: none; }
+.action-link, .save-button { text-decoration: none; display: inline-flex; align-items: center; }
+.save-button { gap: 5px; }
+.save-button[aria-pressed="true"] { color: var(--accent-text, var(--accent)); border-color: var(--accent-text, var(--accent)); }
+.digest-head, .snapshot-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: var(--pad); }
+.digest-head h3, .snapshot-head h3 { font-size: 16px; }
+.toggle { display: flex; align-items: center; gap: 6px; color: var(--quiet); font-size: 12px; cursor: pointer; }
+.toggle input { accent-color: var(--accent); }
+.digest-list, .quick-list, .ranked, .topic-list, .video-list, .chart-tracks { list-style: none; padding: 0; }
+.digest-row, .quick-list li { border-top: 1px solid var(--line); }
+.digest-row { padding: var(--pad); }
+.digest-row h4 { margin: 3px 0; font-size: 17px; line-height: 1.42; overflow-wrap: anywhere; }
+.digest-row .song-detail { margin: 6px 0 8px; }
+.digest-row .entry-actions { justify-content: flex-start; }
+.digest-row .entry-actions .control { min-height: 31px; padding: 3px 8px; font-size: 12px; }
+.tag { font-size: 12px; font-weight: 690; }
+.overview-side { display: grid; gap: var(--gap); min-width: 0; }
+.overview-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 var(--pad) var(--pad); text-align: left; }
+.overview-counts div + div { border-left: 1px solid var(--line); padding-left: 10px; }
+.overview-counts dt { color: var(--quiet); font-size: 11px; }
+.overview-counts div { display: flex; flex-direction: column-reverse; }
+.overview-counts dd { font-weight: 700; font-size: 21px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.quick-board { width: 100%; padding: 11px var(--pad); display: grid; gap: 2px; text-align: left; background: transparent; border: 0; color: var(--ink); cursor: pointer; }
+.quick-board:hover { background: var(--raised); }
+.quick-board span { overflow-wrap: anywhere; }
+.quick-board .quick-rank { color: var(--accent-text, var(--accent)); margin-right: 6px; font-size: 12px; }
+.snapshot-head .control { min-height: 28px; padding: 3px 7px; font-size: 11px; }
+.music-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+:root[data-layout="stacked"] .music-grid { grid-template-columns: 1fr; }
+.group-head { justify-content: space-between; gap: 6px; padding: var(--pad); border-bottom: 1px solid var(--line); }
+.group-head h3 { font-size: 16px; }
+.ranked li, .topic-list li, .video-list li { padding: var(--pad); }
+.ranked li + li, .topic-list li + li, .video-list li + li, .chart-tracks li + li { border-top: 1px solid var(--line); }
+.row-title { justify-content: space-between; gap: 8px; align-items: flex-start; }
+.row-title > div:first-child { min-width: 0; }
+.row-title h4 { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.song-action { font-size: 12px; min-height: 31px; padding: 4px 8px; }
+.song-action.heard { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.song-save { min-height: 31px; padding: 4px 8px; }
+.ranks { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--accent-text, var(--accent)); font-size: 11px; margin: 7px 0 4px; }
+.ranks a { color: inherit; text-decoration: none; }
+.ranks a:hover { text-decoration: underline; }
+.song-detail { color: var(--quiet); font-size: 13px; margin-block: 3px; overflow-wrap: anywhere; }
+.playback { font-size: 11px; color: var(--quiet); }
+.playback.heard { color: var(--accent-text, var(--accent)); font-weight: 650; }
+.music-groups { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.music-groups a { border: 1px solid var(--line); padding: 6px 9px; border-radius: 7px; font-size: 12px; text-decoration: none; }
+.music-groups a:hover { border-color: var(--accent-text, var(--accent)); }
+.chart-box { margin-top: var(--gap); }
+.chart-box > summary, .sources > summary { cursor: pointer; padding: 11px var(--pad); }
+.chart-content { padding: 0 var(--pad) var(--pad); }
+.chart-explorer { padding: var(--pad); }
+.range-controls { gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.range-controls > * { min-width: 0; flex: 1 1 200px; }
+.chart-caption { margin-block: 11px; }
+.chart-results { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.chart-tracks { max-height: 550px; overflow: auto; }
+.chart-tracks li { display: grid; grid-template-columns: 35px minmax(0, 1fr) minmax(108px, 29%); gap: 9px; align-items: start; padding: 9px 3px; }
+.chart-tracks li span { overflow-wrap: anywhere; }
+.chart-tracks li small { display: block; }
+.chart-rank { color: var(--accent-text, var(--accent)); font-variant-numeric: tabular-nums; }
+.topic-list li, .video-list li { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.topic-name, .video-name { font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+.ext { text-decoration: none; }
+.ext:hover { color: var(--accent-text, var(--accent)); text-decoration: underline; }
+.ext::after { content: " ↗"; font-size: 12px; color: var(--accent-text, var(--accent)); }
+.topic-aside .meta { overflow-wrap: anywhere; }
+.topic-count { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-text, var(--accent)); }
+.topic-count small { font-size: 11px; color: var(--quiet); font-weight: 400; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.stats div { padding-inline: 5px; min-width: 0; }
+.stats div + div { border-left: 1px solid var(--line); }
+.stats dt { color: var(--quiet); font-size: 11px; }
+.stats dd { font-size: clamp(13px, 1.6vw, 19px); line-height: 1.3; margin-top: 2px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stats div:first-child dd { color: var(--accent-text, var(--accent)); }
+.video-status, .reason { margin-block: 4px; }
+.video-status[data-kind="new"] { color: var(--accent-text, var(--accent)); }
+.topic-list .save-button, .video-list .save-button { margin-top: 8px; }
+.sources { margin: 22px 0 28px; background: transparent; }
+.source-body { padding: 1px var(--pad) var(--pad); }
+.source-links { padding-left: 19px; }
+.source-links a { color: var(--accent-text, var(--accent)); }
+#reading-status:empty { display: none; }
+#archive-empty { margin-top: 25px; }
+@media (max-width: 1040px) {
+  .shell { width: calc(100% - 42px); }
+  .workspace { grid-template-columns: 150px minmax(0, 1fr); gap: 22px; }
+  .overview-grid { grid-template-columns: minmax(0, 1fr); }
+  .overview-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 730px) {
+  .shell { width: calc(100% - 28px); }
+  .top .shell { min-height: 62px; flex-wrap: wrap; gap: 9px; }
+  .brand h1 { font-size: 15px; }
+  .brand-mark { width: 30px; height: 30px; font-size: 20px; }
+  .date-arrow { min-width: 29px; }
+  .date-choice { min-width: 111px; }
+  .workspace { display: block; }
+  .sidebar { z-index: 4; top: 0; min-height: auto; padding: 7px 0; background: var(--bg); border-right: 0; border-bottom: 1px solid var(--line); }
+  .side-heading, .tab small { display: none; }
+  .tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tab { display: flex; justify-content: center; gap: 4px; text-align: center; font-size: 12px; padding: 5px 1px; min-height: 37px; white-space: nowrap; }
+  .tab.nav-break { margin-top: 0; }
+  .tab .nav-icon { display: none; }
+  .section-head { padding: 23px 0 18px; }
+  .music-grid, .topic-list li, .video-list li { grid-template-columns: 1fr; }
+  .topic-list li, .video-list li { gap: 8px; }
+  .stats { border-block: 1px solid var(--line); padding-block: 7px; }
+  .stats dd { font-size: 14px; }
+}
+@media (max-width: 440px) {
+  .digest-stack, .overview-side { display: contents; }
+  .overview-metrics { grid-row: 2; }
+  .digest-stream { grid-row: 3; }
+  .snapshot-head { padding-block: 12px; }
+  .overview-counts { padding-bottom: 12px; }
+  .spotlight h3 { max-width: 100%; }
+  .chart-tracks li { grid-template-columns: 28px minmax(0, 1fr); }
+  .chart-tracks li .board-link { grid-column: 2; }
+  .row-title .entry-actions { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#workbench-main">跳到正文</a>
+<header class="top">
+  <div class="shell">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">♫</span><div class="brand-heading"><h1>热点监控工作台</h1><span class="brand-tag">大冰小屋</span></div></div>
+    <div class="top-tools">
+      <div class="date-tools" role="group" aria-label="日报归档">
+        <button class="control date-arrow" id="older" type="button" aria-label="上一份日报" title="上一份日报">‹</button>
+        <select class="control date-choice" aria-label="查看日报日期" id="date-choice"></select>
+        <button class="control date-arrow" id="newer" type="button" aria-label="下一份日报" title="下一份日报">›</button>
+      </div>
+      <details class="appearance">
+        <summary class="control">外观</summary>
+        <div class="appearance-panel">
+          <label>配色 <select class="control" id="theme-preset"><option value="xiaowu">墨黑</option><option value="paper">米纸</option></select></label>
+          <label>强调色 <input class="control" aria-label="强调色" id="theme-accent" type="color"></label>
+          <label>留白 <select class="control" id="theme-density"><option value="comfortable">舒展</option><option value="compact">紧凑</option></select></label>
+          <label>音乐版式 <select class="control" id="theme-layout"><option value="columns">并排</option><option value="stacked">纵排</option></select></label>
+          <label>标题 <select class="control" id="theme-font"><option value="ink">书写风格</option><option value="system">系统字体</option></select></label>
+          <div class="appearance-actions"><button type="button" class="control" id="theme-reset">恢复默认</button><button type="button" class="control" id="theme-export">导出外观</button></div>
+          <p class="appearance-feedback" id="theme-feedback" aria-live="polite">导出后可以在别的电脑沿用。</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<div class="shell workspace">
+  <aside class="sidebar" id="navigation">
+    <p class="side-heading">浏览日报</p>
+    <nav aria-label="工作台">
+      <div class="tabs" role="tablist" aria-label="日报板块">
+        <button class="tab" id="tab-overview" role="tab" aria-controls="overview" type="button"><span class="nav-icon" aria-hidden="true">◉</span><span>精选</span><small aria-hidden="true"></small></button>
+        <button class="tab" id="tab-music" role="tab" aria-controls="music" type="button"><span class="nav-icon" aria-hidden="true">♪</span><span>音乐</span><small aria-hidden="true"></small></button>
+        <button class="tab" id="tab-topics" role="tab" aria-controls="topics" type="button"><span class="nav-icon" aria-hidden="true">✦</span><span>话题</span><small aria-hidden="true"></small></button>
+        <button class="tab" id="tab-video" role="tab" aria-controls="video" type="button"><span class="nav-icon" aria-hidden="true">▷</span><span>视频</span><small aria-hidden="true"></small></button>
+        <button class="tab nav-break" id="tab-charts" role="tab" aria-controls="charts" type="button"><span class="nav-icon" aria-hidden="true">▤</span><span>榜单</span><small aria-hidden="true"></small></button>
+        <button class="tab" id="tab-saved" role="tab" aria-controls="saved" type="button"><span class="nav-icon" aria-hidden="true">☆</span><span>收藏</span><small aria-hidden="true"></small></button>
+      </div>
+    </nav>
+  </aside>
+  <main id="workbench-main" tabindex="-1">
+    <p class="note" id="reading-status" role="status"></p>
+    <p id="archive-empty" class="card empty" hidden>还没有可查看的日报。</p>
+    <section id="overview" class="pane" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" hidden></section>
+    <section id="music" class="pane" role="tabpanel" aria-labelledby="tab-music" tabindex="0" hidden></section>
+    <section id="topics" class="pane" role="tabpanel" aria-labelledby="tab-topics" tabindex="0" hidden></section>
+    <section id="video" class="pane" role="tabpanel" aria-labelledby="tab-video" tabindex="0" hidden></section>
+    <section id="charts" class="pane" role="tabpanel" aria-labelledby="tab-charts" tabindex="0" hidden></section>
+    <section id="saved" class="pane" role="tabpanel" aria-labelledby="tab-saved" tabindex="0" hidden></section>
+    <details class="card sources" id="sources" hidden><summary>榜单与取数说明</summary><div class="source-body"></div></details>
+  </main>
+</div>
+<script type="application/json" id="workbench-data">__WORKBENCH_DATA__</script>
+<script>
+(() => {
+  'use strict';
+
+  const byId = (id) => document.getElementById(id);
+  const payload = JSON.parse(byId('workbench-data').textContent);
+  const reports = payload.reports.slice().sort((left, right) => right.date.localeCompare(left.date));
+  const ids = ['overview', 'music', 'topics', 'video', 'charts', 'saved'];
+  const categories = {multi: '多榜热门', identify: '听歌识曲', rising: '飙升与新进', bgm: '配乐 BGM'};
+  const themeFields = ['preset', 'density', 'layout', 'font', 'accent'];
+  const themeChoices = {preset: ['xiaowu', 'paper'], density: ['comfortable', 'compact'], layout: ['columns', 'stacked'], font: ['ink', 'system']};
+  const presetAccent = {xiaowu: '#ffca2b', paper: '#855323'};
+  const tabs = ids.map((id) => byId('tab-' + id));
+  const dateChoice = byId('date-choice');
+  const older = byId('older');
+  const newer = byId('newer');
+  let activeDay;
+  let activePane;
+
+  function el(tag, className, contents) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (contents !== undefined && contents !== null) node.textContent = contents;
+    return node;
+  }
+
+  function link(url, name, className) {
+    try {
+      const destination = new URL(url);
+      if (!['http:', 'https:'].includes(destination.protocol) || destination.username || destination.password) {
+        return el('span', '', name);
+      }
+      const item = el('a', className, name);
+      item.href = destination.href;
+      item.target = '_blank';
+      item.rel = 'noopener noreferrer';
+      return item;
+    } catch {
+      return el('span', '', name);
+    }
+  }
+
+  function showDateTime(value, prefix = '') {
+    if (!value) return '';
+    const rendered = String(value).replace('T', ' ').replace(/(?:Z|[+-]\d{2}:\d{2})$/, '');
+    return prefix + rendered.replace(/(\d{2}:\d{2}):\d{2}(?:\.\d+)?$/, '$1');
+  }
+
+  function displayCount(value) {
+    return typeof value === 'number' ? value.toLocaleString('zh-CN') : String(value ?? '');
+  }
+
+  function header(title, report, count, compactDate = false) {
+    const updated = showDateTime(report.updated_at);
+    const timestamp = compactDate && updated.startsWith(report.date + ' ') ? updated.slice(11) : updated;
+    const heading = el('header', 'section-head');
+    heading.append(el('h2', '', title), el('p', 'meta', count + (timestamp ? ' · 更新 ' + timestamp : '')));
+    return heading;
+  }
+
+  function addNote(target, text) {
+    if (text) target.append(el('p', 'note', text));
+  }
+
+  const readingKey = 'music-workbench-reading:' + location.pathname;
+  let storedReading = {};
+  try { storedReading = JSON.parse(localStorage.getItem(readingKey) || '{}') || {}; } catch {}
+  const saved = new Set(Array.isArray(storedReading.saved) ? storedReading.saved : []);
+  const read = new Set(Array.isArray(storedReading.read) ? storedReading.read : []);
+  let unreadOnly = storedReading.unreadOnly === true;
+  let chooseBoard;
+
+  const kindLabels = {music: '音乐', topics: '话题', video: '视频'};
+  function identity(kind, item) {
+    const parts = kind === 'music'
+      ? [item.title, item.artist].map(value => value.normalize('NFKC').trim().toLowerCase())
+      : [item.url.replace(/\/$/, '')];
+    return JSON.stringify([kind, ...parts]);
+  }
+
+  function entriesFor(report) {
+    const music = Object.keys(categories).flatMap(key => report.music.groups[key] || []).map(item => ({kind: 'music', item}));
+    const topics = report.topics.items.map(item => ({kind: 'topics', item}));
+    const videos = report.videos.items.filter(hasFourMetrics).map(item => ({kind: 'video', item}));
+    return [...music, ...topics, ...videos];
+  }
+
+  const entryIndex = new Map();
+  for (const report of reports) {
+    for (const entry of entriesFor(report)) {
+      const key = identity(entry.kind, entry.item);
+      if (!entryIndex.has(key)) entryIndex.set(key, {...entry, day: report.date});
+    }
+  }
+
+  function persistReading() {
+    try {
+      localStorage.setItem(readingKey, JSON.stringify({saved: [...saved], read: [...read], unreadOnly}));
+    } catch {
+      byId('reading-status').textContent = '浏览器存储不可用，当前会话仍可收藏和标记已读。';
+    }
+  }
+
+  function saveControl(kind, item, compact = false) {
+    const key = identity(kind, item);
+    const button = el('button', 'control save-button' + (compact ? ' song-save' : ''));
+    button.type = 'button';
+    button.dataset.save = key;
+    button.dataset.compact = String(compact);
+    updateSaveControl(button, item.title);
+    button.addEventListener('click', () => {
+      const removing = saved.has(key);
+      if (removing) saved.delete(key);
+      else saved.add(key);
+      persistReading();
+      byId('tab-saved').querySelector('small').textContent = savedCount();
+      document.querySelectorAll('[data-save]').forEach(control => {
+        if (control.dataset.save === key) updateSaveControl(control, item.title);
+      });
+      drawSaved(reports[activeDay]);
+      if (activePane === 'saved' && removing) {
+        const next = byId('saved').querySelector('[data-save]') || byId('saved');
+        next.focus({preventScroll: true});
+      }
+    });
+    return button;
+  }
+
+  function updateSaveControl(button, title) {
+    const selected = saved.has(button.dataset.save);
+    const label = selected ? '取消收藏' : '收藏';
+    const glyph = selected ? '★' : '☆';
+    button.textContent = button.dataset.compact === 'true' ? glyph : glyph + ' ' + (selected ? '已收藏' : label);
+    button.setAttribute('aria-pressed', String(selected));
+    button.setAttribute('aria-label', label + ' · ' + title);
+    button.title = label;
+  }
+
+  function savedCount() {
+    return [...saved].filter(key => entryIndex.has(key)).length;
+  }
+
+  function entryInfo(entry) {
+    const {kind, item} = entry;
+    if (kind === 'music') {
+      const playback = {verified: '本轮实播', earlier: '此前实播'};
+      return [item.artist, playback[item.playback] || '未实播'].filter(Boolean).join(' · ');
+    }
+    return [item.author, showDateTime(item.checked_at, '核对 '),
+      item.likes === '' || item.likes == null ? '' : displayCount(item.likes) + ' 赞'].filter(Boolean).join(' · ');
+  }
+
+  function readKey(entry, day) {
+    return JSON.stringify([day, identity(entry.kind, entry.item)]);
+  }
+
+  function setRead(entry, day, seen) {
+    const key = readKey(entry, day);
+    if (seen) read.add(key);
+    else read.delete(key);
+    persistReading();
+    renderOverview(reports[activeDay]);
+  }
+
+  function entryRow(entry, day, inSaved = false) {
+    const {kind, item} = entry;
+    const row = el('li', 'digest-row');
+    const title = el('h4');
+    const source = link(item.url, item.title, 'ext');
+    title.append(source);
+    const label = [kindLabels[kind], entry.label, inSaved ? entry.day : ''].filter(Boolean).join(' · ');
+    row.append(el('p', 'tag meta', label), title, el('p', 'meta', entryInfo(entry)));
+    const note = item.reason || item.summary;
+    if (note) row.append(el('p', 'song-detail', note));
+    if (kind === 'music' && item.ranks.length) {
+      const ranks = el('p', 'ranks');
+      ranks.append(...item.ranks.map(({label, rank, url}) => link(url, label + ' #' + rank)));
+      row.append(ranks);
+    }
+    const actions = el('div', 'entry-actions');
+    actions.append(saveControl(kind, item));
+    if (!inSaved) {
+      const seen = read.has(readKey(entry, day));
+      const mark = el('button', 'control', seen ? '恢复未读' : '标为已读');
+      mark.type = 'button';
+      mark.addEventListener('click', () => {
+        setRead(entry, day, !seen);
+        const accordion = byId('overview');
+        const current = [...accordion.querySelectorAll('.digest-row')].find(candidate => candidate.dataset.read === readKey(entry, day));
+        (current?.querySelector('[data-mark]') || accordion.querySelector('#unread-filter')).focus({preventScroll: true});
+      });
+      mark.dataset.mark = '';
+      row.dataset.read = readKey(entry, day);
+      source.addEventListener('click', () => setTimeout(() => {
+        if (reports[activeDay].date === day) setRead(entry, day, true);
+      }, 0));
+      actions.append(mark);
+    }
+    row.append(actions);
+    return row;
+  }
+
+  function drawSaved(report) {
+    const panel = byId('saved');
+    const entries = [...saved].reverse().map(key => entryIndex.get(key)).filter(Boolean);
+    const heading = el('header', 'section-head');
+    heading.append(el('h2', '', '收藏夹'), el('p', 'meta', '跨日期 · ' + entries.length + ' 条'));
+    panel.replaceChildren(heading);
+    if (!entries.length) {
+      panel.append(el('p', 'card empty', '收藏想拍的曲目、话题或视频，它们会汇总到这里。'));
+      return;
+    }
+    const list = el('ul', 'digest-list card');
+    list.append(...entries.map(entry => entryRow(entry, report.date, true)));
+    panel.append(list);
+  }
+
+  function renderOverview(report) {
+    const entries = entriesFor(report);
+    const focus = entries.find(entry => entry.kind === 'topics')
+      || entries.find(entry => entry.kind === 'video' && entry.item.status === 'new')
+      || entries.find(entry => entry.kind === 'video') || entries[0];
+    const panel = byId('overview');
+    panel.replaceChildren(header('热点精选', report, calendarLabel(report.date), true));
+    const layout = el('div', 'overview-grid');
+    const main = el('div', 'digest-stack');
+    if (focus) {
+      const {kind, item} = focus;
+      const hero = el('article', 'card spotlight');
+      const description = item.reason || item.summary;
+      hero.append(el('p', 'tag', kind === 'topics' ? '优先关注 · ' + kindLabels[kind] : '本期精选 · ' + kindLabels[kind]),
+        el('h3', '', item.title));
+      if (description) hero.append(el('p', '', description));
+      if (item.extra) hero.append(el('p', 'note', item.extra));
+      else hero.append(el('p', 'note', entryInfo(focus)));
+      const actions = el('div', 'spot-actions');
+      actions.append(link(item.url, kind === 'music' ? item.action : '看代表作品', 'control primary action-link'), saveControl(kind, item));
+      hero.append(actions);
+      main.append(hero);
+    }
+
+    const stream = el('section', 'card digest-stream');
+    const top = el('header', 'digest-head');
+    const onlyUnread = el('input');
+    onlyUnread.id = 'unread-filter';
+    onlyUnread.type = 'checkbox';
+    onlyUnread.checked = unreadOnly;
+    onlyUnread.addEventListener('change', event => {
+      unreadOnly = event.target.checked;
+      persistReading();
+      renderOverview(report);
+      byId('unread-filter').focus({preventScroll: true});
+    });
+    const label = el('label', 'toggle');
+    label.append(onlyUnread, '只看未读');
+    top.append(el('h3', '', '选题线索'), label);
+    stream.append(top);
+    const list = el('ul', 'digest-list');
+    const seenLinks = new Set(focus ? [focus.item.url] : []);
+    const candidates = [
+      ...entries.filter(entry => entry.kind === 'video').slice(0, 3),
+      ...entries.filter(entry => entry.kind === 'topics').slice(0, 3),
+      ...Object.entries(categories).flatMap(([key, name]) =>
+        (report.music.groups[key] || []).slice(0, 1).map(item => ({kind: 'music', label: name, item}))),
+    ];
+    const visible = candidates.filter(entry => {
+      if (seenLinks.has(entry.item.url)) return false;
+      seenLinks.add(entry.item.url);
+      return !unreadOnly || !read.has(readKey(entry, report.date));
+    });
+    if (visible.length) {
+      list.append(...visible.map(entry => entryRow(entry, report.date)));
+      stream.append(list);
+    } else {
+      stream.append(el('p', 'empty', unreadOnly ? '本期精选线索已读完。' : '本期还没有更多精选线索。'));
+    }
+    main.append(stream);
+    const aside = el('aside', 'overview-side');
+    const metrics = el('section', 'card overview-metrics');
+    const metricsTitle = el('header', 'snapshot-head');
+    metricsTitle.append(el('h3', '', '本期速览'));
+    const counts = el('dl', 'overview-counts');
+    for (const [name, value] of [['音乐榜', report.music.charts.length], ['话题', report.topics.items.length],
+      ['视频', report.videos.items.filter(hasFourMetrics).length]]) {
+      const metric = el('div');
+      metric.append(el('dt', '', name), el('dd', '', value));
+      counts.append(metric);
+    }
+    metrics.append(metricsTitle, counts);
+    aside.append(metrics);
+
+    const charts = report.music.charts;
+    if (charts.length) {
+      const snapshot = el('section', 'card');
+      const heading = el('header', 'snapshot-head');
+      const all = el('button', 'control', '完整榜单');
+      all.type = 'button';
+      all.addEventListener('click', () => openCharts('all'));
+      heading.append(el('h3', '', '榜首速览'), all);
+      const quick = el('ul', 'quick-list');
+      const featured = ['抖音热歌榜', '抖音音乐飙升榜', 'QQ 音乐听歌识曲榜', '酷狗飙升榜'];
+      const picks = featured.map(name => charts.find(chart => chart.name === name)).filter(Boolean);
+      for (const chart of picks.length ? picks : charts.slice(0, 4)) {
+        const first = chart.tracks.find(row => row.rank === 1);
+        if (!first) continue;
+        const item = el('li');
+        const button = el('button', 'quick-board');
+        button.type = 'button';
+        const title = el('span');
+        title.append(el('strong', 'quick-rank', '#1'), first.title);
+        button.append(title, el('span', 'meta', chart.name + (chart.released_at ? ' · ' + showDateTime(chart.released_at) : '')));
+        button.addEventListener('click', () => openCharts(String(charts.indexOf(chart))));
+        item.append(button);
+        quick.append(item);
+      }
+      snapshot.append(heading, quick);
+      aside.append(snapshot);
+    }
+    layout.append(main, aside);
+    panel.append(layout);
+  }
+
+  function calendarLabel(value) {
+    return new Intl.DateTimeFormat('zh-CN', {timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', weekday: 'long'})
+      .format(new Date(value + 'T12:00:00+08:00'));
+  }
+
+  function openCharts(value) {
+    chooseBoard?.(value);
+    tabs[ids.indexOf('charts')].click();
+    byId('charts').focus({preventScroll: true});
+  }
+
+  function songCard(item) {
+    const row = el('li');
+    const identity = el('div');
+    identity.append(el('h4', '', item.title), el('p', 'meta', item.artist));
+    const top = el('header', 'row-title');
+    top.append(identity);
+    const played = item.playback === 'verified' || item.playback === 'earlier';
+    const actions = el('div', 'entry-actions');
+    if (item.url) actions.append(link(item.url, item.action || (played ? '试听' : '曲目页'), 'control action-link song-action' + (played ? ' heard' : '')));
+    actions.append(saveControl('music', item, true));
+    top.append(actions);
+    row.append(top);
+    if (item.ranks?.length) {
+      const evidence = el('p', 'ranks');
+      item.ranks.forEach(({label, rank, url}) => {
+        evidence.append(link(url, label + (rank ? ' #' + rank : '')));
+      });
+      row.append(evidence);
+    }
+    if (item.summary) row.append(el('p', 'song-detail', item.summary));
+    const tested = {verified: '本轮实播', earlier: '此前实播', unchecked: '未实播'};
+    row.append(el('p', 'playback' + (played ? ' heard' : ''), tested[item.playback] || tested.unchecked));
+    return row;
+  }
+
+  function group(key, title, items) {
+    const surface = el('section', 'card');
+    surface.id = 'category-' + key;
+    const heading = el('header', 'group-head');
+    heading.append(el('h3', '', title), el('span', 'meta', items.length + ' 首'));
+    surface.append(heading);
+    if (items.length) {
+      const list = el('ul', 'ranked');
+      list.append(...items.map(songCard));
+      surface.append(list);
+    } else {
+      surface.append(el('p', 'empty', '本期暂无符合条件的曲目。'));
+    }
+    return surface;
+  }
+
+  function drawCharts(report) {
+    const panel = byId('charts');
+    const charts = report.music.charts;
+    const total = charts.reduce((count, chart) => count + chart.tracks.length, 0);
+    panel.replaceChildren(header('完整榜单', report, charts.length + ' 张榜 · ' + displayCount(total) + ' 条排名'));
+    chooseBoard = undefined;
+    if (!charts.length) {
+      panel.append(el('p', 'card empty', '本期未取得完整榜单。'));
+      return;
+    }
+    const content = el('div', 'card chart-explorer');
+    const toolbar = el('div', 'range-controls');
+    const select = el('select', 'control');
+    select.setAttribute('aria-label', '选择榜单');
+    const all = el('option', '', '全部榜单');
+    all.value = 'all';
+    select.append(all);
+    charts.forEach((chart, index) => {
+      const option = el('option', '', chart.name);
+      option.value = String(index);
+      select.append(option);
+    });
+    const search = el('input', 'control');
+    search.type = 'search';
+    search.placeholder = '搜索歌名、歌手或榜单';
+    search.setAttribute('aria-label', '搜索榜单');
+    const caption = el('p', 'meta chart-caption');
+    const list = el('ol', 'chart-tracks');
+    const footer = el('div', 'chart-results');
+    const result = el('p', 'meta');
+    result.setAttribute('role', 'status');
+    const more = el('button', 'control', '显示更多');
+    more.type = 'button';
+    footer.append(result, more);
+    toolbar.append(select, search);
+    content.append(toolbar, caption, list, footer);
+    panel.append(content);
+    let limit = 60;
+
+    function draw() {
+      const chart = select.value === 'all' ? null : charts[Number(select.value)];
+      const keys = search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      caption.replaceChildren();
+      if (chart) {
+        const release = showDateTime(chart.released_at, '榜期 ') || '榜期未提供';
+        const collected = showDateTime(chart.captured_at, '采集 ');
+        caption.append([release, collected, chart.provider, chart.coverage].filter(Boolean).join(' · '),
+          ' ', link(chart.url, '榜单来源', 'ext'));
+      } else {
+        caption.textContent = '名次对应各自的来源，选择单榜可查看其榜期和采集时间。';
+      }
+      const matching = (chart ? [chart] : charts).flatMap(board => board.tracks.filter(row => {
+        if (!keys.length) return true;
+        const text = [row.title, ...row.artists, board.name].join(' ').normalize('NFKC').toLowerCase();
+        return keys.every(key => text.includes(key));
+      }).map(row => ({row, board})));
+      list.replaceChildren(...matching.slice(0, limit).map(({row, board}) => {
+        const rank = el('li');
+        const track = el('span', '', row.title);
+        if (row.artists.length) track.append(el('small', 'meta', row.artists.join('、')));
+        rank.append(el('span', 'chart-rank', '#' + row.rank), track);
+        if (!chart) {
+          const source = el('span', 'meta board-link');
+          source.append(link(board.url, board.name, 'ext'));
+          rank.append(source);
+        }
+        return rank;
+      }));
+      list.setAttribute('aria-label', chart?.name || '跨榜排名');
+      result.textContent = matching.length
+        ? '显示 ' + Math.min(limit, matching.length) + ' / ' + displayCount(matching.length) + ' 条'
+        : '没有匹配的曲目。';
+      more.hidden = matching.length <= limit;
+    }
+
+    function reset() {
+      limit = 60;
+      list.scrollTop = 0;
+      draw();
+    }
+    select.addEventListener('change', reset);
+    search.addEventListener('input', reset);
+    more.addEventListener('click', () => {
+      const oldLimit = limit;
+      limit += 60;
+      draw();
+      list.children[oldLimit]?.scrollIntoView({block: 'nearest'});
+      if (more.hidden) {
+        result.tabIndex = -1;
+        result.focus({preventScroll: true});
+      }
+    });
+    chooseBoard = value => {
+      select.value = value;
+      search.value = '';
+      reset();
+    };
+    draw();
+  }
+
+  function drawMusic(report) {
+    const {music} = report;
+    const groups = Object.entries(categories).filter(([key]) => key !== 'identify' || music.groups.identify?.length);
+    const songs = groups.flatMap(([key]) => music.groups[key] || []);
+    const total = new Set(songs.map(song => JSON.stringify([song.title, song.artist]))).size;
+    const title = header('热门音乐', report, total + ' 首精选 · ' + music.charts.length + ' 张榜');
+    const mobile = el('nav', 'music-groups');
+    mobile.setAttribute('aria-label', '音乐精选分类');
+    const grid = el('div', 'music-grid');
+    for (const [key, label] of groups) {
+      const jump = el('a', '', label);
+      jump.href = '#category-' + key;
+      jump.addEventListener('click', (event) => {
+        event.preventDefault();
+        byId('category-' + key).scrollIntoView();
+      });
+      mobile.append(jump);
+      grid.append(group(key, label, music.groups[key] || []));
+    }
+    const panel = byId('music');
+    panel.replaceChildren(title, mobile, grid);
+    if (music.sound_usage?.notes?.length || music.sound_usage?.rows?.length) {
+      const usage = music.sound_usage;
+      const details = el('details', 'chart-box card');
+      const rows = usage.rows || [];
+      details.append(el('summary', '', '抖音与快手原声增量 · ' + (rows.length ? rows.length + ' 条记录' : '待取数')));
+      const body = el('div', 'chart-content');
+      (usage.notes || []).forEach(note => addNote(body, note));
+      for (const entry of rows) {
+        const row = el('p', 'song-detail');
+        row.append(link(entry.url, entry.title), ' · ' + entry.platform + ' · ' + entry.date + ' · '
+          + entry.metric + ' ' + displayCount(entry.count) + (entry.platform === '抖音' ? ' 人' : ' 个作品'));
+        if (entry.example_url) row.append(' · ', link(entry.example_url, '代表作'));
+        body.append(row);
+      }
+      const template = el('a', 'ext', '下载增量表模板');
+      template.download = '原声使用增量.csv';
+      template.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF平台,日期,原声ID,音乐名称,新增使用人数,新增作品数,数据来源,代表作链接\r\n');
+      body.append(template, ' · ', link('https://dy.feigua.cn/', '飞瓜抖音版', 'ext'), ' · ', link('https://ks.feigua.cn/', '飞瓜快手版', 'ext'));
+      addNote(body, '把填好的「原声使用增量.csv」放在工作台 HTML 旁，下次生成日报时会自动读入。');
+      details.append(body);
+      panel.append(details);
+    }
+    addNote(panel, music.note);
+    return total;
+  }
+
+  function drawTopics(report) {
+    const {topics} = report;
+    const panel = byId('topics');
+    panel.replaceChildren(header('热点话题和热梗', report, topics.items.length + ' 条'));
+    if (topics.items.length) {
+      const list = el('ul', 'topic-list card');
+      for (const item of topics.items) {
+        const title = el('h3', 'topic-name');
+        title.append(link(item.url, item.title, 'ext'));
+        const intro = el('div');
+        intro.append(title, el('p', 'meta reason', item.reason), saveControl('topics', item));
+        const stats = el('div', 'topic-aside');
+        if (item.likes !== null && item.likes !== undefined && item.likes !== '') {
+          const count = el('p', 'topic-count', displayCount(item.likes));
+          count.append(el('small', '', ' 赞'));
+          stats.append(count);
+        }
+        const timing = [item.extra, showDateTime(item.published_at, '发布 '), showDateTime(item.checked_at, '核对 ')].filter(Boolean);
+        stats.append(el('p', 'meta', timing.join(' · ')));
+        const row = el('li');
+        row.append(intro, stats);
+        list.append(row);
+      }
+      panel.append(list);
+      addNote(panel, topics.note);
+    } else {
+      panel.append(el('p', 'card empty', topics.note || '本期暂无已核话题。'));
+    }
+    return topics.items.length;
+  }
+
+  function hasFourMetrics(item) {
+    return ['likes', 'comments', 'saves', 'shares'].every((key) => item[key] !== undefined && item[key] !== null && item[key] !== '');
+  }
+
+  function drawVideos(report) {
+    const {videos} = report;
+    const entries = videos.items.filter(hasFourMetrics);
+    const panel = byId('video');
+    panel.replaceChildren(header('可复拍视频', report, entries.length + ' 条 · 赞评藏转齐全'));
+    if (!entries.length) {
+      panel.append(el('p', 'card empty', videos.note || '本期暂无四项互动齐全且符合条件的作品。'));
+      return 0;
+    }
+    if (videos.note) panel.append(el('p', 'card empty', videos.note));
+    const list = el('ul', 'video-list card');
+    if (videos.note) list.style.marginTop = '9px';
+    for (const item of entries) {
+      const row = el('li');
+      const intro = el('div');
+      const title = el('h3', 'video-name');
+      title.append(link(item.url, item.title, 'ext'));
+      const meta = [item.author, showDateTime(item.published_at, '发布 '), showDateTime(item.checked_at, '核对 ')].filter(Boolean).join(' · ');
+      const status = el('p', 'meta video-status', item.status === 'new' ? '新入选' : '原帖复核');
+      status.dataset.kind = item.status;
+      intro.append(status, title, el('p', 'meta reason', meta), saveControl('video', item));
+      const numbers = el('div');
+      const stats = el('dl', 'stats');
+      for (const [key, label] of [['likes', '点赞'], ['comments', '评论'], ['saves', '收藏'], ['shares', '分享']]) {
+        const stat = el('div');
+        stat.append(el('dt', '', label), el('dd', '', displayCount(item[key])));
+        stats.append(stat);
+      }
+      numbers.append(stats, el('p', 'meta reason', item.reason));
+      row.append(intro, numbers);
+      list.append(row);
+    }
+    panel.append(list);
+    return entries.length;
+  }
+
+  function saveJson(fileName, value) {
+    const data = new Blob([JSON.stringify(value, null, 2) + '\n'], {type: 'application/json'});
+    const url = URL.createObjectURL(data);
+    const download = el('a', '', '');
+    download.href = url;
+    download.download = fileName;
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function drawSources(report) {
+    const sources = byId('sources');
+    const body = sources.querySelector('.source-body');
+    body.replaceChildren();
+    for (const note of report.notes || []) addNote(body, note);
+    if (report.sources?.length) {
+      const list = el('ul', 'source-links');
+      for (const entry of report.sources) {
+        const row = el('li');
+        row.append(link(entry.url, entry.label));
+        list.append(row);
+      }
+      body.append(list);
+    }
+    const button = el('button', 'control', '导出这一天的数据');
+    button.type = 'button';
+    button.addEventListener('click', () => saveJson(report.date + '.json', report));
+    const controls = el('p', 'note');
+    controls.append(button);
+    body.append(controls);
+    sources.hidden = false;
+  }
+
+  function writeRoute() {
+    const route = new URLSearchParams({date: reports[activeDay].date, panel: activePane});
+    location.hash = route.toString();
+  }
+
+  function showPane(value, animate = true) {
+    activePane = value;
+    ids.forEach((id, index) => {
+      const active = value === id;
+      const panel = byId(id);
+      tabs[index].setAttribute('aria-selected', String(active));
+      tabs[index].tabIndex = active ? 0 : -1;
+      panel.hidden = !active;
+      panel.classList.remove('appear');
+      if (active && animate) {
+        requestAnimationFrame(() => { if (activePane === id) panel.classList.add('appear'); });
+      }
+    });
+  }
+
+  function showDay(index) {
+    if (index === activeDay) return;
+    activeDay = index;
+    const report = reports[index];
+    dateChoice.value = report.date;
+    older.disabled = index + 1 >= reports.length;
+    newer.disabled = index === 0;
+    const counts = {music: drawMusic(report), topics: drawTopics(report), video: drawVideos(report),
+      charts: report.music.charts.length, saved: savedCount()};
+    for (const [id, count] of Object.entries(counts)) byId('tab-' + id).querySelector('small').textContent = count;
+    renderOverview(report);
+    drawCharts(report);
+    drawSaved(report);
+    drawSources(report);
+  }
+
+  function dateChanged(index) {
+    if (index < 0 || index >= reports.length) return;
+    showDay(index);
+    writeRoute();
+    window.scrollTo(0, 0);
+  }
+
+  function readRoute() {
+    const route = new URLSearchParams(location.hash.slice(1));
+    const dated = reports.findIndex((report) => report.date === route.get('date'));
+    const requested = route.get('panel');
+    const pane = ids.includes(requested) ? requested : 'overview';
+    showDay(dated >= 0 ? dated : 0);
+    if (activePane !== pane) showPane(pane, false);
+  }
+
+  function tidyTheme(value) {
+    const result = {};
+    for (const [key, choices] of Object.entries(themeChoices)) {
+      result[key] = choices.includes(value?.[key]) ? value[key] : choices[0];
+    }
+    if (/^#[\da-f]{6}$/i.test(value?.accent || '')) result.accent = value.accent.toLowerCase();
+    return result;
+  }
+
+  const defaultTheme = tidyTheme(payload.theme);
+  const storageKey = 'music-workbench:' + location.pathname + ':' + JSON.stringify(defaultTheme);
+  let selectedTheme = defaultTheme;
+
+  function hexLuminance(hex) {
+    const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
+    const [r, g, b] = channels.map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b;
+  }
+
+  function applyTheme(setting) {
+    selectedTheme = tidyTheme(setting);
+    const accent = selectedTheme.accent || presetAccent[selectedTheme.preset];
+    const level = hexLuminance(accent);
+    const root = document.documentElement;
+    Object.keys(themeChoices).forEach((key) => { root.dataset[key] = selectedTheme[key]; });
+    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--accent-ink', level > .179 ? '#140f07' : '#fffaf0');
+    const contrast = selectedTheme.preset === 'paper' ? 1 / (level + .05) : (level + .05) / .065;
+    root.style.setProperty('--accent-text', contrast < 4.5 ? 'var(--ink)' : accent);
+    themeFields.forEach((key) => { byId('theme-' + key).value = key === 'accent' ? accent : selectedTheme[key]; });
+  }
+
+  function rememberTheme() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(selectedTheme));
+      byId('theme-feedback').textContent = '已保存到当前浏览器。导出可带走。';
+    } catch {
+      byId('theme-feedback').textContent = '外观已预览，可导出带走。';
+    }
+  }
+
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) selectedTheme = JSON.parse(saved);
+  } catch {}
+  applyTheme(selectedTheme);
+  for (const key of themeFields) {
+    byId('theme-' + key).addEventListener('change', (event) => {
+      const next = {...selectedTheme, [key]: event.target.value};
+      if (key === 'preset') delete next.accent;
+      applyTheme(next);
+      rememberTheme();
+    });
+  }
+  byId('theme-reset').addEventListener('click', () => {
+    applyTheme(defaultTheme);
+    rememberTheme();
+  });
+  byId('theme-export').addEventListener('click', () => saveJson('工作台风格.json', selectedTheme));
+
+  if (!reports.length) {
+    byId('archive-empty').hidden = false;
+    byId('navigation').hidden = true;
+    byId('music').hidden = true;
+    dateChoice.disabled = older.disabled = newer.disabled = true;
+    return;
+  }
+
+  for (const report of reports) {
+    const option = el('option', '', report.date);
+    option.value = report.date;
+    dateChoice.append(option);
+  }
+  dateChoice.addEventListener('change', () => dateChanged(dateChoice.selectedIndex));
+  older.addEventListener('click', () => dateChanged(activeDay + 1));
+  newer.addEventListener('click', () => dateChanged(activeDay - 1));
+  tabs.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      if (activePane === ids[index]) return;
+      showPane(ids[index]);
+      writeRoute();
+      window.scrollTo(0, 0);
+    });
+    button.addEventListener('keydown', (event) => {
+      const previous = (index + tabs.length - 1) % tabs.length;
+      const next = (index + 1) % tabs.length;
+      const destinations = {ArrowLeft: previous, ArrowUp: previous, ArrowRight: next, ArrowDown: next, Home: 0, End: tabs.length - 1};
+      if (!Object.hasOwn(destinations, event.key)) return;
+      event.preventDefault();
+      const selected = tabs[destinations[event.key]];
+      selected.click();
+      selected.focus({preventScroll: true});
+    });
+  });
+  document.querySelector('.skip').addEventListener('click', event => {
+    event.preventDefault();
+    byId('workbench-main').focus();
+  });
+  window.addEventListener('hashchange', readRoute);
+  readRoute();
+})();
+</script>
+</body>
+</html>
